@@ -20,5 +20,5 @@ resources:
 
       environment:
         dependencies:
-          # Editable install exposes the sumo_analytics package to pipeline transformations.
-          - --editable ${workspace.file_path}
+          # Install the built sumo_analytics wheel so transformations can import sumo_analytics.*
+          - ../dist/*.whl
