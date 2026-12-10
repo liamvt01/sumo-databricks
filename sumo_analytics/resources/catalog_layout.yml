@@ -1,0 +1,30 @@
+# Unity Catalog medallion schemas and raw landing volume inside the target environment catalog.
+# Prerequisite: the environment catalog itself (e.g. sumo_dev / sumo_staging / sumo_prod)
+# is created once at the admin/infra level.
+
+resources:
+  schemas:
+    raw:
+      catalog_name: ${var.catalog}
+      name: raw
+      comment: Raw landing volumes for external API snapshots
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: Append-only raw VARIANT tables owned by Lakeflow Declarative Pipelines
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Cleaned, typed, and SCD Type 2 curated tables
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Analytics and BI marts
+
+  volumes:
+    sumo_api:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.raw.name}
+      name: sumo_api
+      volume_type: MANAGED
+      comment: Immutable JSONL snapshots fetched from sumo-api.com
