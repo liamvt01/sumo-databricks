@@ -98,11 +98,13 @@ def test_ingest_all_rikishi_aborts_on_zero_total(tmp_path):
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"limit": 100, "skip": 0, "total": 0, "records": None})
 
-    with httpx.Client(base_url=API_BASE_URL, transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(AssertionError, match="API reported 0 rikishi"):
-            ingest_all_rikishi(
-                catalog="sumo_dev",
-                base_path=tmp_path,
-                delay_seconds=0,
-                client=client,
-            )
+    with (
+        httpx.Client(base_url=API_BASE_URL, transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(AssertionError, match="API reported 0 rikishi"),
+    ):
+        ingest_all_rikishi(
+            catalog="sumo_dev",
+            base_path=tmp_path,
+            delay_seconds=0,
+            client=client,
+        )

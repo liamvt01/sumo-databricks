@@ -4,7 +4,7 @@ import argparse
 import json
 import math
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -48,7 +48,7 @@ def _log_retry(retry_state: RetryCallState) -> None:
 
 @retry(
     stop=stop_after_attempt(MAX_RETRY_ATTEMPTS),
-    wait=wait_exponential_jitter(initial=2, max=30),
+    wait=wait_exponential_jitter(multiplier=2, max=30),
     retry=retry_if_exception(_is_retryable),
     before_sleep=_log_retry,
     reraise=True,
@@ -90,7 +90,7 @@ def ingest_all_rikishi(
     root_path = base_path or Path(f"/Volumes/{catalog}/{schema}/{volume}/rikishi")
     landing_path = root_path / "landing"
 
-    run_ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     staging_dir = root_path / "_staging" / run_ts
     staging_dir.mkdir(parents=True, exist_ok=True)
     landing_path.mkdir(parents=True, exist_ok=True)
