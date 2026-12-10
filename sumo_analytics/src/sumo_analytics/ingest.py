@@ -14,7 +14,8 @@ from tenacity import (
     retry,
     retry_if_exception,
     stop_after_attempt,
-    wait_exponential_jitter,
+    wait_exponential,
+    wait_random,
 )
 
 API_BASE_URL = "https://www.sumo-api.com/api"
@@ -48,7 +49,7 @@ def _log_retry(retry_state: RetryCallState) -> None:
 
 @retry(
     stop=stop_after_attempt(MAX_RETRY_ATTEMPTS),
-    wait=wait_exponential_jitter(multiplier=2, max=30),
+    wait=wait_exponential(multiplier=2, max=30) + wait_random(0, 1),
     retry=retry_if_exception(_is_retryable),
     before_sleep=_log_retry,
     reraise=True,
