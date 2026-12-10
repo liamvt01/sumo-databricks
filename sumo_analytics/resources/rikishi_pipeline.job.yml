@@ -1,0 +1,52 @@
+# End-to-end rikishi snapshot ingestion + Lakeflow ETL job.
+
+resources:
+  jobs:
+    rikishi_pipeline:
+      name: rikishi_pipeline
+
+      # Paused automatically in `mode: development` (dev target); active in staging/prod.
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: "UTC"
+
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: raw_schema
+          default: ${resources.schemas.raw.name}
+        - name: raw_volume
+          default: ${resources.volumes.sumo_api.name}
+        - name: max_records
+          default: ${var.max_records}
+
+      tasks:
+        - task_key: ingest_rikishi_api
+          python_wheel_task:
+            package_name: sumo_analytics
+            entry_point: ingest-rikishi
+            parameters:
+              - "--catalog"
+              - "{{job.parameters.catalog}}"
+              - "--schema"
+              - "{{job.parameters.raw_schema}}"
+              - "--volume"
+              - "{{job.parameters.raw_volume}}"
+              - "--max-records"
+              - "{{job.parameters.max_records}}"
+          environment_key: default
+
+        - task_key: refresh_etl
+          depends_on:
+            - task_key: ingest_rikishi_api
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.sumo_analytics_etl.id}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ../dist/*.whl

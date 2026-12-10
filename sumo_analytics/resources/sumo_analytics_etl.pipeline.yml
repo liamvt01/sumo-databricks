@@ -1,13 +1,18 @@
-# The main pipeline for sumo_analytics
+# Multi-schema Lakeflow Declarative Pipeline for sumo_analytics (bronze -> silver -> gold)
 
 resources:
   pipelines:
     sumo_analytics_etl:
       name: sumo_analytics_etl
       catalog: ${var.catalog}
-      schema: ${var.schema}
+      schema: ${resources.schemas.silver.name}
       serverless: true
       root_path: "../src/sumo_analytics_etl"
+
+      configuration:
+        sumo.raw_rikishi_landing_path: "/Volumes/${var.catalog}/${resources.schemas.raw.name}/${resources.volumes.sumo_api.name}/rikishi/landing"
+        sumo.bronze_schema: "${resources.schemas.bronze.name}"
+        sumo.silver_schema: "${resources.schemas.silver.name}"
 
       libraries:
         - glob:
@@ -15,6 +20,5 @@ resources:
 
       environment:
         dependencies:
-          # We include every dependency defined by pyproject.toml by defining an editable environment
-          # that points to the folder where pyproject.toml is deployed.
-          - --editable ${workspace.file_path}
+          # Install the built sumo_analytics wheel so transformations can import sumo_analytics.*
+          - ../dist/*.whl
